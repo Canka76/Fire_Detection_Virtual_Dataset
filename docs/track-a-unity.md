@@ -141,23 +141,31 @@ Editor log for compile errors. Fix any errors before proceeding.
 
 ### Task 7 — Run the 200-frame pilot
 
-1. Enable Fire Placement Randomizer; disable Nuisance Randomizer.
-2. Set Scenario Total Iterations = 200.
-3. Press Play (GPU must be free — stop any training run first).
-4. SOLO output is written to:
-   `C:\Users\<username>\AppData\LocalLow\<Company>\<Product>\PerceptionOutput\`
-   Locate the exact path from the `DatasetCapture` log line in the Unity
-   Console (it prints the full path). **Record this resolved path in
-   `unity/README.md` §9** so the next person knows where to look.
-5. Run conversion:
+Use `BuildAndCapture` — it builds a temporary standalone player and runs it.
+The editor's play mode in `-batchmode` does not render frames; the standalone
+player does.
+
+```
+Unity.exe -batchmode -quit \
+  -projectPath H:\GitRepos\fire-dt-research\unity \
+  -executeMethod FireDT.BuildAndCapture.BuildAndRunFireCapture \
+  -logFile H:\GitRepos\fire-dt-research\unity_pilot.log
+```
+
+SOLO output: `C:\Users\<username>\AppData\LocalLow\FireDT\FireDT\solo\`
+Confirm from the player log (search `"Dataset will be generated"`).
+**Record the resolved path in `unity/README.md`.**
+
+Run conversion:
 
 ```
 python scripts/solo_to_yolo.py \
-  --solo-dir "<resolved SOLO output path>" \
+  --solo-dir "C:\Users\<username>\AppData\LocalLow\FireDT\FireDT\solo" \
   --out-dir data/synth/pilot \
   --class-map "smoke=0,fire=1" \
   --min-nonempty 0.95
 ```
+
 
 **Acceptance gate (must pass before Task 8):**
 ```

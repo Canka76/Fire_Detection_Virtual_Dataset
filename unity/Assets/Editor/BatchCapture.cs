@@ -1,26 +1,24 @@
-// BatchCapture.cs
-// BatchCapture.cs: no URP coupling found — this file controls play-mode and
-// scenario lifecycle only, independent of render pipeline.
+// BatchCapture.cs — batch-mode entry points for pilot and full captures.
 //
+// Editor play-mode (isPlaying=true) in -batchmode does not render frames;
+// PerceptionCamera requires a rendered frame per step.  Use BuildAndCapture
+// which builds a temporary standalone player and runs it — the standalone
+// game loop renders every frame even when launched headlessly.
 //
-// Batch-mode entry point for headless pilot and full captures.
-//
-// Fire-mode (200-frame pilot):
-//   Unity.exe -batchmode
-//             -logFile H:\...\unity_pilot.log
-//             -projectPath H:\GitRepos\fire-dt-research\unity
-//             -executeMethod FireDT.BatchCapture.RunFireCapture
+// Fire-mode pilot (200 frames):
+//   Unity.exe -batchmode -quit -projectPath <proj> -logFile <log>
+//             -executeMethod FireDT.BatchCapture.BuildAndRunFireCapture
 //
 // Full 8,000-frame fire run:
-//   -executeMethod FireDT.BatchCapture.RunFireCaptureFull
+//   -executeMethod FireDT.BatchCapture.BuildAndRunFireCaptureFull
 //
 // Nuisance run (1,000 frames):
-//   -executeMethod FireDT.BatchCapture.RunNuisanceCapture
+//   -executeMethod FireDT.BatchCapture.BuildAndRunNuisanceCapture
 //
-// IMPORTANT: do NOT pass -nographics for capture runs — that flag prevents
-// the renderer from producing pixels.  -nographics is only safe for compile-only
-// checks.  Also do NOT pass -quit — Unity must stay alive until the scenario
-// finishes; this script calls EditorApplication.Exit(0) on completion.
+// The standalone player exits when FixedLengthScenario.OnComplete fires.
+// SOLO output goes to the same %USERPROFILE%/AppData/LocalLow/<company>/<product>/
+// path as interactive play-mode runs.  Locate it from the player log line
+// "Dataset will be generated at" or search for solo/ under LocalLow/FireDT.
 //
 // How it survives the domain reload:
 //   Setting EditorApplication.isPlaying = true triggers a domain reload before
@@ -29,6 +27,7 @@
 //   exit hook is in place when play mode eventually ends.
 
 using System;
+using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -132,6 +131,88 @@ namespace FireDT
             EditorApplication.isPlaying = true;
             // Execution continues asynchronously after the domain reload.
             // CaptureExitWatcher.OnPlayModeStateChanged handles exit.
+        }
+    }
+
+    // ── standalone build+run (the only approach that gets rendered frames) ───
+
+    public static class BuildAndCapture
+    {
+        const string ScenePath = "Assets/Scenes/IndustrialFire.unity";
+        // Temporary build dir; excluded by .gitignore (unity/Build/)
+        const string BuildDir  = "Build/Capture";
+        const string ExeName   = "FireDTCapture.exe";
+
+        public static void BuildAndRunFireCapture()     => BuildAndRun(200,  true);
+        public static void BuildAndRunFireCaptureFull() => BuildAndRun(8000, true);
+        public static void BuildAndRunNuisanceCapture() => BuildAndRun(1000, false);
+
+        static void BuildAndRun(int iterationCount, bool fireMode)
+        {
+            // ── 1. Configure the scenario in the scene asset ──────────────────
+            var scene = EditorSceneManager.OpenScene(ScenePath,
+                                                     OpenSceneMode.Single);
+            if (!scene.IsValid())
+            {
+                Debug.LogError("[BuildAndCapture] Scene not found: " + ScenePath);
+                EditorApplication.Exit(1); return;
+            }
+
+            var scenario = UnityEngine.Object.FindObjectOfType<FixedLengthScenario>();
+            if (scenario == null)
+            {
+                Debug.LogError("[BuildAndCapture] No FixedLengthScenario in scene.");
+                EditorApplication.Exit(1); return;
+            }
+
+            scenario.constants.iterationCount = iterationCount;
+            foreach (var r in scenario.randomizers)
+            {
+                if (r is FirePlacementRandomizer) r.enabled =  fireMode;
+                if (r is NuisanceRandomizer)      r.enabled = !fireMode;
+            }
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log($"[BuildAndCapture] Scene patched: mode={(fireMode?"fire":"nuisance")} " +
+                      $"iterations={iterationCount}");
+
+            // ── 2. Build standalone player ────────────────────────────────────
+            var buildPath = Path.Combine(
+                Path.GetDirectoryName(Application.dataPath), BuildDir, ExeName);
+            Directory.CreateDirectory(Path.GetDirectoryName(buildPath));
+
+            var opts = new BuildPlayerOptions
+            {
+                scenes           = new[] { ScenePath },
+                locationPathName = buildPath,
+                target           = BuildTarget.StandaloneWindows64,
+                options          = BuildOptions.Development,
+            };
+            var report = BuildPipeline.BuildPlayer(opts);
+            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+            {
+                Debug.LogError("[BuildAndCapture] Build FAILED: " + report.summary.result);
+                EditorApplication.Exit(1); return;
+            }
+            Debug.Log("[BuildAndCapture] Build succeeded: " + buildPath);
+
+            // ── 3. Launch the player; it exits when the scenario completes ────
+            var proc = new System.Diagnostics.Process();
+            proc.StartInfo = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName  = buildPath,
+                // -batchmode: no window, but GPU still renders (PerceptionCamera works).
+                // Do NOT add -nographics: that skips GPU init entirely and
+                // PerceptionCamera would capture blank frames.
+                Arguments = "-batchmode",
+                UseShellExecute = false,
+            };
+            proc.Start();
+            Debug.Log($"[BuildAndCapture] Player launched (PID {proc.Id}). " +
+                      "Waiting for completion...");
+            proc.WaitForExit();
+            int code = proc.ExitCode;
+            Debug.Log($"[BuildAndCapture] Player exited with code {code}.");
+            EditorApplication.Exit(code);
         }
     }
 }
