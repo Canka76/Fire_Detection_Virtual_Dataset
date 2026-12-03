@@ -200,10 +200,11 @@ namespace FireDT
             proc.StartInfo = new System.Diagnostics.ProcessStartInfo
             {
                 FileName  = buildPath,
-                // -batchmode: no window, but GPU still renders (PerceptionCamera works).
-                // Do NOT add -nographics: that skips GPU init entirely and
-                // PerceptionCamera would capture blank frames.
-                Arguments = "-batchmode",
+                // -batchmode: no window; -screen-width/height forces a non-zero
+                // render target so PerceptionCamera can schedule frame captures.
+                // Without explicit dimensions batchmode sets Screen size to 0×0
+                // and PerceptionCamera skips every capture.
+                Arguments = "-batchmode -screen-width 1280 -screen-height 720",
                 UseShellExecute = false,
             };
             proc.Start();
