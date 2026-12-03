@@ -1,0 +1,6 @@
+# Rows moved here because the epoch cap was raised.
+# See §3 of notes/00-recommendations.md: β=0 seed=0 at 60 epochs reached
+# best.pt at epoch 59/60; cap was binding and would inflate apparent
+# synthetic benefit. All arms now run 100 epochs / patience=20.
+arm,beta,seed,model,imgsz,batch,epochs,patience,map50,map50_95,fire_p,fire_r,fire_ap50,smoke_p,smoke_r,smoke_ap50,precision,recall,weights_path,run_dir,timestamp
+1,0.0,0,yolo26n.pt,512,16,60,15,0.6477869880637497,0.3366851086213952,0.6527340772189195,0.5631304347826087,0.6041468614523464,0.7479491358145804,0.6572912159238425,0.6914271146751528,0.70034160651675,0.6102108253532257,H:\GitRepos\fire-dt-research\runs\detect\runs\train\b0_s0\weights\best.pt,H:\GitRepos\fire-dt-research\runs\detect\runs\train\b0_s0,2026-11-23T20:19:30

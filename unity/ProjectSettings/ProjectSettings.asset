@@ -1,0 +1,504 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 23
+  productGUID: 12345678901234567890123456789012
+  AndroidProfiler: 0
+  AndroidFilterTouchesWhenObscured: 0
+  AndroidEnableSustainedPerformanceMode: 0
+  defaultScreenOrientation: 4
+  targetDevice: 2
+  useOnDemandResources: 0
+  accelerometerFrequency: 60
+  companyName: FireDT
+  productName: FireDT
+  defaultCursor: {fileID: 0}
+  cursorHotspot: {x: 0, y: 0}
+  m_SplashScreenBackgroundColor: {r: 0.13725491, g: 0.12156863, b: 0.1254902, a: 1}
+  m_ShowUnitySplashScreen: 1
+  m_ShowUnitySplashLogo: 1
+  m_SplashScreenOverlayOpacity: 1
+  m_SplashScreenAnimation: 1
+  m_SplashScreenLogoStyle: 1
+  m_SplashScreenDrawMode: 0
+  m_SplashScreenBackgroundAnimationZoom: 1
+  m_SplashScreenLogoAnimationZoom: 1
+  m_SplashScreenBackgroundLandscapeAspect: 1
+  m_SplashScreenBackgroundPortraitAspect: 1
+  m_SplashScreenBackgroundLandscapeUvs:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  m_SplashScreenBackgroundPortraitUvs:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  m_SplashScreenLogos: []
+  m_VirtualRealitySplashScreen: {fileID: 0}
+  m_HolographicTrackingLossScreen: {fileID: 0}
+  defaultScreenWidth: 1920
+  defaultScreenHeight: 1080
+  defaultScreenWidthWeb: 960
+  defaultScreenHeightWeb: 600
+  m_StereoRenderingPath: 0
+  m_ActiveColorSpace: 1
+  m_MTRendering: 1
+  mipStripping: 0
+  numberOfMipsStripped: 0
+  m_StackTraceTypes: 010000000100000001000000010000000100000001000000
+  iosShowActivityIndicatorOnLoading: -1
+  androidShowActivityIndicatorOnLoading: -1
+  iosUseCustomAppBackgroundBehavior: 0
+  allowedAutorotateToPortrait: 1
+  allowedAutorotateToPortraitUpsideDown: 1
+  allowedAutorotateToLandscapeRight: 1
+  allowedAutorotateToLandscapeLeft: 1
+  useOSAutorotation: 1
+  use32BitDisplayBuffer: 1
+  preserveFramebufferAlpha: 0
+  disableDepthAndStencilBuffers: 0
+  androidStartInFullscreen: 1
+  androidRenderOutsideSafeArea: 1
+  androidUseSwappy: 1
+  androidBlitType: 0
+  androidResizableWindow: 0
+  androidDefaultWindowWidth: 1920
+  androidDefaultWindowHeight: 1080
+  androidMinimumWindowWidth: 400
+  androidMinimumWindowHeight: 300
+  androidFullscreenMode: 1
+  defaultIsNativeResolution: 1
+  macRetinaSupport: 1
+  runInBackground: 1
+  captureSingleScreen: 0
+  muteOtherAudioSources: 0
+  Prepare IOS For Recording: 0
+  Force IOS Speakers When Recording: 0
+  deferSystemGesturesMode: 0
+  hideHomeButton: 0
+  submitAnalytics: 1
+  usePlayerLog: 1
+  bakeCollisionMeshes: 0
+  forceSingleInstance: 0
+  useFlipModelSwapchain: 1
+  resizableWindow: 0
+  useMacAppStoreValidation: 0
+  macAppStoreCategory: public.app-category.games
+  gpuSkinning: 0
+  xboxPIXTextureCapture: 0
+  xboxEnableAvatar: 0
+  xboxEnableKinect: 0
+  xboxEnableKinectAutoTracking: 0
+  xboxEnableFitness: 0
+  visibleInBackground: 1
+  allowFullscreenSwitch: 1
+  fullscreenMode: 1
+  xboxSpeechDB: 0
+  xboxEnableHeadOrientation: 0
+  xboxEnableGuest: 0
+  xboxEnableKinectGreenScreen: 0
+  psp2PowerMode: 0
+  cameraUsageDescription: 
+  locationUsageDescription: 
+  microphoneUsageDescription: 
+  switchNMETAOverride: 
+  switchNetworkInterfaceManagerInitializeSelf: 1
+  switchPlayerConnectPort: 0
+  switchAllowGpuScratchShrinking: 0
+  switchNvnShaderPoolsGranularity: 33554432
+  switchNvnDefaultPoolsGranularity: 16777216
+  switchNvnOtherPoolsGranularity: 16777216
+  switchNvnMaxPublicTextureIDCount: 0
+  switchNvnMaxPublicSamplerIDCount: 0
+  stadiaPresentMode: 0
+  stadiaTargetFramerate: 0
+  vulkanNumSwapchainBuffers: 3
+  vulkanEnableSetSRGBWrite: 0
+  vulkanEnablePreTransform: 0
+  vulkanEnableLateAcquireNextImage: 0
+  vulkanEnableCommandBufferRecycling: 1
+  loadStoreDebugModeEnabled: 0
+  bundleVersion: 1.0
+  preloadedAssets: []
+  metroInputSource: 0
+  wsaTransparentSwapchain: 0
+  m_HolographicPauseOnTrackingLoss: 1
+  xboxOneDisableKinectGpuReservation: 1
+  xboxOneEnable7thCoreReservation: 1
+  vrSettings:
+    cardboard:
+      depthFormat: 0
+      enableTransitionView: 0
+    daydream:
+      depthFormat: 0
+      useSustainedPerformanceMode: 0
+      enableVideoLayer: 0
+      useProtectedVideoMemory: 0
+      minimumSupportedHeadTracking: 0
+      maximumSupportedHeadTracking: 1
+    hololens:
+      depthFormat: 1
+      depthBufferSharingEnabled: 1
+    lumin:
+      depthFormat: 0
+      frameTiming: 0
+      enableGLCache: 0
+      glCacheMaxBlobSize: 524288
+      glCacheMaxFileSize: 2097152
+    oculus:
+      sharedDepthBuffer: 1
+      dashSupport: 1
+      lowOverheadMode: 0
+      protectedContext: 0
+      v2Signing: 1
+    openVR:
+      stereoRenderingMode: 0
+      useControllersForNavigation: 1
+      useLegacyInput: 1
+      dashboard: 1
+  OpenGLRequireES31: 0
+  OpenGLRequireES31AEP: 0
+  OpenGLRequireES32: 0
+  m_TemplateCustomTags: {}
+  mobileMTRendering:
+    iPhone: 1
+    tvOS: 1
+  m_BuildTargetVRSettings: []
+  m_BuildTargetGraphicsAPIs:
+  - m_BuildTarget: WindowsStandaloneSupport
+    m_APIs: 02000000
+    m_Automatic: 0
+  m_BuildTargetVRSettings: []
+  openGLRequireES31: 0
+  openGLRequireES31AEP: 0
+  openGLRequireES32: 0
+  m_TemplateCustomTags: {}
+  wiiUTVResolution: 0
+  wiiUGamePadMSAA: 1
+  wiiUSupportsNunchuk: 0
+  wiiUSupportsClassicController: 0
+  wiiUSupportsBalanceBoard: 0
+  wiiUSupportsMotionPlus: 0
+  wiiUSupportsProController: 1
+  wiiUAllowScreenCapture: 1
+  wiiUControllerCount: 0
+  m_SupportedAspectRatios:
+    4:3: 1
+    5:4: 1
+    16:10: 1
+    16:9: 1
+    Others: 1
+  bundleIdentifier: com.FireDT.FireDT
+  unityAnalyticsEnabled: 0
+  unityAnalyticsTestMode: 0
+  uIPhoneOrientations: {}
+  iPhoneBundleIdentifier: 
+  tvOSBundleIdentifier: 
+  switchApplicationID: 
+  switchNSODependencies: 
+  switchTitleNames_0: 
+  switchTitleNames_1: 
+  switchTitleNames_2: 
+  switchTitleNames_3: 
+  switchTitleNames_4: 
+  switchTitleNames_5: 
+  switchTitleNames_6: 
+  switchTitleNames_7: 
+  switchTitleNames_8: 
+  switchTitleNames_9: 
+  switchTitleNames_10: 
+  switchTitleNames_11: 
+  switchTitleNames_12: 
+  switchTitleNames_13: 
+  switchTitleNames_14: 
+  switchAbbreviatedTitles_0: 
+  switchAbbreviatedTitles_1: 
+  switchAbbreviatedTitles_2: 
+  switchAbbreviatedTitles_3: 
+  switchAbbreviatedTitles_4: 
+  switchAbbreviatedTitles_5: 
+  switchAbbreviatedTitles_6: 
+  switchAbbreviatedTitles_7: 
+  switchAbbreviatedTitles_8: 
+  switchAbbreviatedTitles_9: 
+  switchAbbreviatedTitles_10: 
+  switchAbbreviatedTitles_11: 
+  switchAbbreviatedTitles_12: 
+  switchAbbreviatedTitles_13: 
+  switchAbbreviatedTitles_14: 
+  switchApplicationErrorCodeCategory: 
+  switchUserAccountSaveDataSize: 0
+  switchUserAccountSaveDataJournalSize: 0
+  switchApplicationAttribute: 0
+  switchCardSpecSize: -1
+  switchCardSpecClock: -1
+  switchRatingsManagedByParents: 0
+  switchRatingsData: []
+  switchCopyrightText: 
+  switchInitialCode: 
+  switchMaybe16bitIs4bitAligned: 0
+  switchSupportedNpadCount: 8
+  switchSocketConfigEnabled: 0
+  switchTcpInitialSendBufferSize: 32
+  switchTcpInitialReceiveBufferSize: 64
+  switchTcpAutoSendBufferSizeMax: 256
+  switchTcpAutoReceiveBufferSizeMax: 256
+  switchUdpSendBufferSize: 9
+  switchUdpReceiveBufferSize: 42
+  switchSocketBufferEfficiency: 4
+  switchSocketInitializeEnabled: 1
+  switchNetworkInterfaceManagerInitializeSelf: 1
+  switchPlayerConnectPort: 0
+  switchAllowGpuScratchShrinking: 0
+  switchNvnShaderPoolsGranularity: 33554432
+  switchNvnDefaultPoolsGranularity: 16777216
+  switchNvnOtherPoolsGranularity: 16777216
+  switchNvnMaxPublicTextureIDCount: 0
+  switchNvnMaxPublicSamplerIDCount: 0
+  ps4NPAgeRating: 12
+  ps4NPTitleSecret: 
+  ps4NPTrophyPackPath: 
+  ps4ParentalLevel: 11
+  ps4ContentID: ED1633-NPXX51362_00-0000000000000000
+  ps4Category: 0
+  ps4MasterVersion: 01.00
+  ps4AppVersion: 01.00
+  ps4AppType: 0
+  ps4ParamSFXPath: 
+  ps4VideoOutPixelFormat: 0
+  ps4VideoOutInitialWidth: 1920
+  ps4VideoOutBaseModeInitialWidth: 1920
+  ps4VideoOutReprojectionRate: 60
+  ps4PronunciationXMLPath: 
+  ps4PronunciationSIGPath: 
+  ps4BackgroundImagePath: 
+  ps4StartupImagePath: 
+  ps4StartupImagesFolder: 
+  ps4SaveDataImagePath: 
+  ps4SdkOverride: 
+  ps4BGMPath: 
+  ps4ShareFilePath: 
+  ps4ShareOverlayImagePath: 
+  ps4PrivacyGuardImagePath: 
+  ps4ExtraScePsslSource: 
+  ps4FileDialogImposeDataPath: 
+  ps4TrophyCommId: 
+  ps4TrophyPackName: 
+  ps4TrophyDetail: 
+  ps4DisableAutoHideSplashScreen: 0
+  ps4PowerControlTimeout: 0
+  ps4CrossControllerEnabled: 0
+  ps4AllowParentalControl: 1
+  ps4DRAMBudget: 0
+  ps4VideoRecordingFeaturesUsed: 0
+  ps4ContentSearchFeaturesUsed: 0
+  ps4AllowAnswerCache: 0
+  ps4TRC_R5_FixedVsFloat: 0
+  ps4KeepOriginalTextureData: 0
+  ps4SkipOutputBufferSizeCheck: 0
+  ps4MonoEnv: 
+  ps4PatchPkgPath: 
+  ps4PatchLatestPkgPath: 
+  ps4PatchChangeinfoPath: 
+  ps4PatchDayOne: 0
+  ps4UseResolutionFallback: 0
+  ps4ReprojectionSupport: 0
+  ps4UseAudio3dBackend: 0
+  ps4SocialScreenEnabled: 0
+  ps4ScriptOptimizationLevel: 0
+  ps4Audio3dVirtualSpeakerCount: 14
+  ps4attribCpuUsage: 0
+  ps4VideoOutUsesTextureSets: 0
+  ps4attribUserManagement: 0
+  ps4attribMixedRealityCapture: 0
+  ps4attribCpuUsage: 0
+  ps4NodeTypeCount: 0
+  ps4Passcode: frAqBc8Wla1xFD7AR11bAGM1yh4=
+  ps4pnSessions: 1
+  ps4pnPresence: 1
+  ps4pnFriends: 1
+  ps4pnGameCustomData: 1
+  playerPrefsSupport: 0
+  enableApplicationExit: 0
+  resetResolutionOnWindowResize: 0
+  restrictedAudioUsageRights: 0
+  ps4UsePlayerPrefsForSaveData: 0
+  ps4FullscreenCutout: 0
+  ps4DrawCrashdump: 0
+  psp2Splashscreen: {fileID: 0}
+  psp2PowerMode: 0
+  psp2AcquireBGMWithSASplash: 0
+  psp2AcquireBGMWithJPEGSplash: 0
+  psp2KeepOriginalTextureData: 0
+  psp2DRMType: 0
+  psp2StorageType: 0
+  psp2MediaCapacity: 0
+  psp2DLCConfigPath: 
+  psp2ThumbnailPath: 
+  psp2BackgroundPath: 
+  psp2SoundPath: 
+  psp2NPTitleDatPath: 
+  psp2NPCommsID: 
+  psp2NPCommunicationsSignature: 
+  psp2NPTrophyPackPath: 
+  psp2NpSharingService: 0
+  psp2NPTrophyCommId: 
+  psp2NPTrophyPackagePath: 
+  psp2NPTrophyDetail: 
+  psp2InputMode: 0
+  psp2EnterButtonAssignment: 2
+  psp2ApplicationParam1: 0
+  psp2ApplicationParam2: 0
+  psp2ApplicationParam3: 0
+  psp2ApplicationParam4: 0
+  psp2AppShortTitle: Test
+  psp2PrivacyGuardImagePath: 
+  psp2ExtraScePsslSource: 
+  psp2NPTrophyCommSig: 
+  n3dsUseExtSaveData: 0
+  n3dsCommId: 
+  n3dsSendSpStateToFriend: 0
+  n3dsSmdhIconPath: 
+  n3dsTargetPlatform: 0
+  n3dsRegion: 0
+  n3dsMediaSize: 0
+  n3dsLogoStyle: 0
+  n3dsGlobalErrorMask: 0
+  n3dsDescriptionNearLimit: 0
+  n3dsSaveDataSize: 0
+  n3dsExtSaveDataSize: 0
+  n3dsProductCode: 
+  n3dsApplicationId: 
+  androidMinSdkVersion: 22
+  androidTargetSdkVersion: 0
+  androidPreferredInstallLocation: 1
+  aotOptions: 
+  stripEngineCode: 1
+  iPhoneStrippingLevel: 0
+  iPhoneScriptCallOptimization: 0
+  ForceInternetPermission: 0
+  ForceSDCardPermission: 0
+  CreateWallpaper: 0
+  APKExpansionFiles: 0
+  keepLoadedShadersAlive: 0
+  StripUnusedMeshComponents: 1
+  VertexChannelCompressionMask: 4054
+  iPhoneSdkVersion: 988
+  iOSTargetOSVersionString: 12.0
+  tvOSSdkVersion: 0
+  tvOSRequireExtendedGameController: 0
+  tvOSTargetOSVersionString: 12.0
+  uIPrerenderedIcon: 0
+  uIRequiresPersistentWiFi: 0
+  uIRequiresFullScreen: 1
+  uIStatusBarHidden: 1
+  uIExitOnSuspend: 0
+  uIStatusBarStyle: 0
+  iPhoneSplashScreen: {fileID: 0}
+  iPhoneHighResSplashScreen: {fileID: 0}
+  iPhoneTallHighResSplashScreen: {fileID: 0}
+  iPhone47inSplashScreen: {fileID: 0}
+  iPhone55inPortraitSplashScreen: {fileID: 0}
+  iPhone55inLandscapeSplashScreen: {fileID: 0}
+  iPhone58inPortraitSplashScreen: {fileID: 0}
+  iPhone65inPortraitSplashScreen: {fileID: 0}
+  iPadPortraitSplashScreen: {fileID: 0}
+  iPadHighResPortraitSplashScreen: {fileID: 0}
+  iPadLandscapeSplashScreen: {fileID: 0}
+  iPadHighResLandscapeSplashScreen: {fileID: 0}
+  appleTVSplashScreen: {fileID: 0}
+  appleTVSplashScreen2x: {fileID: 0}
+  tvOSSmallIconLayers: []
+  tvOSSmallIconLayersImporter: []
+  tvOSLargeIconLayers: []
+  tvOSLargeIconLayersImporter: []
+  tvOSTopShelfImageLayers: []
+  tvOSTopShelfImageLayersImporter: []
+  tvOSTopShelfImageWideLayers: []
+  tvOSTopShelfImageWideLayersImporter: []
+  iOSLaunchScreenType: 0
+  iOSLaunchScreenPortrait: {fileID: 0}
+  iOSLaunchScreenLandscape: {fileID: 0}
+  iOSLaunchScreenBackgroundColor:
+    serializedVersion: 2
+    rgba: 0
+  iOSLaunchScreenFillPct: 100
+  iOSLaunchScreenSize: 100
+  iOSLaunchScreenCustomXibPath: 
+  iOSLaunchScreeniPadType: 0
+  iOSLaunchScreeniPadImage: {fileID: 0}
+  iOSLaunchScreeniPadBackgroundColor:
+    serializedVersion: 2
+    rgba: 0
+  iOSLaunchScreeniPadFillPct: 100
+  iOSLaunchScreeniPadSize: 100
+  iOSLaunchScreeniPadCustomXibPath: 
+  iOSUseLaunchScreenStoryboard: 0
+  iOSLaunchScreenCustomStoryboardPath: 
+  iOSLaunchScreeniPadCustomStoryboardPath: 
+  iOSDeviceRequirements: []
+  iOSURLSchemes: []
+  iOSBackgroundModes: 0
+  iOSMetalForceHardShadows: 0
+  metalEditorSupport: 1
+  metalAPIValidation: 1
+  iOSRenderExtraFrameOnPause: 0
+  iOSAppInBackgroundBehavior: 0
+  iOSExtensionProjectList: []
+  androidRenderingAPI: 0
+  androidUseSwappy: 0
+  androidBlitType: 0
+  androidResizableWindow: 0
+  androidDefaultWindowWidth: 1920
+  androidDefaultWindowHeight: 1080
+  androidMinimumWindowWidth: 400
+  androidMinimumWindowHeight: 300
+  androidFullscreenMode: 1
+  androidSplashScreenScale: 0
+  androidSplashScreen: {fileID: 0}
+  androidKeystoreName: 
+  androidKeyaliasName: 
+  androidBuildApkPerCpuArchitecture: 0
+  androidUseCustomKeystore: 0
+  androidKeystorePass: 
+  androidKeyaliasPass: 
+  androidOneSigningConfig: 0
+  androidAFVCSupported: 0
+  androidMaxAspectRatio: 2.1
+  androidMinAspectRatio: 1.333333
+  androidValidateAFVCSupported: 0
+  androidInstalledTimeProvider: 0
+  androidAppBundle: 0
+  androidPublicSigningKey: 
+  androidTargetArchitectures: 1
+  androidTargetDevices: 0
+  androidSplashScreenScale: 0
+  androidSplashScreen: {fileID: 0}
+  androidKeystoreName: 
+  androidKeyaliasName: 
+  androidBuildApkPerCpuArchitecture: 0
+  androidUseCustomKeystore: 0
+  androidKeystorePass: 
+  androidKeyaliasPass: 
+  androidOneSigningConfig: 0
+  androidAFVCSupported: 0
+  androidMaxAspectRatio: 2.1
+  androidMinAspectRatio: 1.333333
+  androidValidateAFVCSupported: 0
+  androidInstalledTimeProvider: 0
+  androidAppBundle: 0
+  androidPublicSigningKey: 
+  androidTargetArchitectures: 1
+  androidTargetDevices: 0
+  androidSdkVersion: 22
+  androidTargetSdkVersion: 0
+  androidPreferredInstallLocation: 1
+  stripUnusedMeshComponents: 1
+  strictShaderVariantMatching: 0
+  vertexChannelCompressionMask: 4054

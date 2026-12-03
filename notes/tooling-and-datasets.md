@@ -429,6 +429,103 @@ The "extra seeds on best 2 conditions" approach gives partial variance data at t
 - These figures are estimates, not measurements. Run a 1,000-frame test capture to establish the actual rate before committing to full dataset generation.
 
 ---
+### F6. Real D-Fire Training Run — Measured Performance on Actual Dataset (2026-11-23)
+
+> **Status:** hard measured numbers from the β=0 baseline run (arm 1, seed 0).
+> These supersede the coco128-derived estimates in F1–F3 for planning purposes.
+
+**Configuration:** YOLO26n · batch=16 · imgsz=512 · 60 epochs · patience=15 · seed=0
+**Dataset:** 2,000 D-Fire images (seed-1337 sample from train split, 885 hard negatives)
+
+#### F6.1 VRAM on Real Data
+
+| Measurement | Value | vs coco128 estimate (F1) |
+|---|---|---|
+| First-epoch peak (nvidia-smi) | **3,854 MB** | +874 MB (+29%) |
+| Steady-state training (epochs 2–60) | **3,558–3,742 MB** | +578–762 MB |
+| Headroom from physical 4,096 MB | **242 MB at peak** | was 1,116 MB |
+
+**Why the coco128 estimate was wrong:** coco128's images are small (mostly <400 px wide);
+D-Fire's dominant resolution is 1,280×720 — YOLO's letterboxing and mosaic augmentation
+buffers are sized by the longest edge of the source images before downsampling, not by imgsz.
+Dataloader pre-fetch, mosaic tile staging, and augmentation scratch tensors all scale with
+source resolution. coco128 is not a valid proxy for a dataset with 1,280×720 inputs.
+
+**Consequence:** The 3,854 MB peak leaves only 242 MB headroom.
+The original plan assumed 1,116 MB.  The recommendation to "keep batch=16 / imgsz=512"
+stands — the run completed at full speed, confirming no WDDM paging occurred — but all
+future arms must be monitored.  An abort rule at **3,950 MB** is enforced in
+`scripts/train_sweep.py` via an `on_train_epoch_end` callback: if any arm's first-epoch
+peak exceeds this threshold the script raises `RuntimeError` immediately rather than letting
+the arm run for 10 hours at 3.6 img/s while appearing to train normally.
+
+#### F6.2 Throughput on Real Data
+
+| Measurement | Value | vs coco128 estimate (F2) |
+|---|---|---|
+| Measured throughput (avg over 57 epochs) | **41.5 img/s** | 16.0 img/s (+160%) |
+| Wall clock for 60 epochs on 2,000 images | **0.908 h** | projected 2.1 h |
+| Estimated for 100 epochs on 2,000 images | **~1.5 h** | — |
+
+**Why the coco128 estimate was wrong:** 16.0 img/s and "1.0 s/batch" came from coco128's
+128/16 = 8 batches/epoch.  D-Fire at 2,000/16 = 125 batches/epoch is 15.6× more batches,
+and the GPU stays in its compute-bound regime throughout rather than spending a large
+fraction of the epoch in Python overhead.  Throughput is higher because GPU utilisation
+is higher.
+
+#### F6.3 Revised Compute Budget for the Full Matrix
+
+**Formula:** GPU-hours = (N_images / 41.5) × epochs × seeds / 3600.
+Arm 7 matched-images-seen: 2,000 real × 200 epochs = 4,000 synth × 100 epochs = 400k passes.
+
+| Arm | Dataset | Epochs | Seeds | GPU-hours (revised) |
+|---|---|---|---|---|
+| β=0 (baseline) | 2,000 | 100 | 3 | **4.0 h** |
+| β=0.25 | 2,500 | 100 | 3 | **5.0 h** |
+| β=0.5 | 3,000 | 100 | 3 | **6.0 h** |
+| β=1.0 | 4,000 | 100 | 3 | **8.0 h** |
+| β=2.0 | 6,000 | 100 | 3 | **12.1 h** |
+| β=4.0 | 10,000 | 100 | 3 | **20.1 h** |
+| Arm 7 classical-aug ctrl | 2,000 | 200 | 1 | **2.7 h** |
+| Arm 8 synthetic-only | 8,000 | 100 | 1 | **5.4 h** |
+| Arm 9 alpha-tightness | 4,000 | 100 | 1 | **2.7 h** |
+| Arm 10 YOLO11n cross-check | 2,000 + 4,000 | 100 | 1 | **4.0 h** |
+| **TOTAL (25 training runs)** | | | | **≈ 70 h** |
+
+**→ 7 nights at 10 h/night** (was 11 nights at 60 epochs / 16.0 img/s projection).
+Longest single run: β=4, seed 0 → 10,000 ÷ 41.5 × 100 = 24,096 s = **6.7 h** — one overnight slot.
+
+#### F6.4 Gate G2 Result (§6)
+
+β=0 baseline on the official D-Fire test split (4,302 images, 5,186 gt instances):
+
+| Class | Precision | Recall | AP50 | AP50-95 |
+|---|---|---|---|---|
+| smoke (cls 0) | 0.748 | 0.657 | **0.691** | 0.384 |
+| fire (cls 1) | 0.653 | 0.563 | **0.604** | 0.289 |
+| **mean** | 0.700 | 0.610 | **0.648** | 0.337 |
+
+Gate G2 threshold: ≥0.70 target, <0.60 = broken pipeline.
+**Result: 0.648 — gate not met, pipeline not broken.**
+
+Assessment: this result is "data-starved, not broken":
+(1) cls_loss descended continuously 9.9 → 1.9 over 60 epochs; no collapse, no plateau;
+(2) both classes trained — smoke AP50 0.691, fire AP50 0.604; neither is zero;
+(3) smoke > fire by 0.087, matching §5.9's prediction that flame is harder than smoke
+and consistent with D-Fire's composition (more smoke boxes than fire boxes in the sample);
+(4) published D-Fire SOTA 0.804 mAP50 uses x-scale models on 15,499-image full train;
+our baseline is nano-scale on 2,000 deliberately sub-sampled images (885 of which are
+hard negatives); the 0.156 gap is proportional to the scale and data penalty.
+
+The 0.648 baseline leaves substantial headroom for synthetic augmentation to improve it —
+which is precisely the regime where SYN-FIRE found the largest gains (+13.87% Dice on a
+226-image real set `[L4]`). Gate G2 is re-run at 100 epochs; expect the revised baseline
+to close some of the gap to 0.70.
+
+**Note:** best.pt was taken at **epoch 59 of 60** with patience=15 never triggering —
+the 60-epoch cap was binding.  Epochs have been restored to **100** (patience=20) and
+the 60-epoch row moved to `results_discarded.csv`.
+
 
 ## Part G — Free Industrial 3D Environment Assets for Unity
 
@@ -436,7 +533,9 @@ The "extra seeds on best 2 conditions" approach gives partial variance data at t
 
 | Source | URL | License | Format | Unity import | Raw files in public repo | Notes |
 |---|---|---|---|---|---|---|
-| **Kenney Industrial / Conveyor Kit** | https://kenney.nl/assets | **CC0** | GLTF/OBJ | ✅ Manual FBX import | ✅ Yes | Modular walls, pipes, conveyors, storage racks. Very easy to import. Good first-pass geometry. No attribution needed. |
+| **Kenney Factory Kit v3.0** | https://kenney.nl/assets/factory-kit | **CC0** | OBJ/GLB/FBX | ✅ Import GLB directly into Unity 2022 | ✅ Yes | 143 unique models: conveyor belts, pipes, barrels, crates, storage racks, industrial machinery. Download via Kenney's signed-URL endpoint (`GET https://kenney.nl/download-link/<hex-id>`; hex is ASCII of `assets/factory-kit`); no public CDN path. Retrieved 2026-11-23. |
+| **Kenney City Kit Industrial** | https://kenney.nl/assets/city-kit-industrial | **CC0** | OBJ/GLB/FBX | ✅ Import GLB | ✅ Yes | 37 unique models: industrial building facades, loading bays, exterior walls, roofing sections. Same download endpoint pattern. Retrieved 2026-11-23. |
+| ~~**Kenney Industrial / Conveyor Kit**~~ | ~~https://kenney.nl/assets~~ | — | — | — | — | ⛔ **THIS ASSET DOES NOT EXIST.** Prior notes named it in error. The two real industrial kits are Factory Kit v3.0 and City Kit Industrial listed above. |
 | **Poly Haven — HDRIs** | https://polyhaven.com/hdris | **CC0** | HDR/EXR | ✅ Skybox material | ✅ Yes | Filter "Indoor" → warehouse, factory, garage HDRIs. Instant realistic lighting in URP. |
 | **Poly Haven — Textures** | https://polyhaven.com/textures | **CC0** | PNG (albedo/normal/rough/AO) | ✅ Assign to URP materials | ✅ Yes | Concrete, metal grating, rusty steel, oil-stained floors. No attribution required. |
 | **Poly Haven — 3D Models** | https://polyhaven.com/models | **CC0** | BLEND/FBX/GLTF | ✅ Import FBX | ✅ Yes | Barrels, pallets, props. Smaller selection than textures. |
@@ -467,7 +566,7 @@ The "extra seeds on best 2 conditions" approach gives partial variance data at t
 
 | Asset | URL | License | Notes |
 |---|---|---|---|
-| **Unity Labs CC0 Fire/Smoke/Explosion Flipbooks** | https://unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks | **CC0** | Best option for research. Fire, smoke, explosion sprite sheets made in Houdini by Unity Labs. Use as flipbook animation in Shuriken. Fully redistributable in a public repo. No login required. |
+| **Unity Labs CC0 Fire/Smoke/Explosion Flipbooks** | Direct CDN: `https://unity3d.com/files/labs/downloads/vfx/assets01/<Name>/<Name>-flipbooks.zip` — 28 packs available; blog post at unity.com is JS-rendered and not parseable by scripts, CDN base URL recovered from 2022 Wayback snapshot | **CC0** | ✅ **OBTAINED 2026-11-23.** 8 packs at `assets/unity-labs-flipbooks/`: fire (Flame02 2048×1024 16×4, Flame03 1024×512 16×4, FireBall01 1024×1024 8×8, FireBall02 1024×1024 8×8) and smoke (WispySmoke01–03 1024×1024 8×8, DiscSmoke01 2048×1024 16×4). Each pack: TGA (Shuriken-ready) + EXR. No login required. |
 | **Free Stylized Smoke Effects Pack** | https://assetstore.unity.com/packages/vfx/particles/fire-explosions/free-stylized-smoke-effects-pack-226406 | Unity Asset Store EULA | Shuriken; Built-in RP. Labeled by Perception via `alphaThreshold`. Free on Asset Store. Cannot redistribute source. |
 | **Free Fire VFX - URP** | https://assetstore.unity.com/packages/vfx/particles/fire-explosions/free-fire-vfx-urp-266226 | Unity Asset Store EULA | Shuriken; URP. Labelable. Verify still listed free before use. |
 | **[Free Asset] VFX Particles: Fireball Pack** | https://assetstore.unity.com/packages/vfx/particles/fire-explosions/free-asset-vfx-particles-fireball-pack-263814 | Unity Asset Store EULA | Shuriken; fireball + smoke. Labelable. |

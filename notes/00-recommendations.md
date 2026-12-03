@@ -189,9 +189,9 @@ H2 (non-monotonicity) is descriptive and does not gate the paper.
 
 | Detector | **YOLO26n** (primary), COCO-pretrained, backbone **not frozen** | Measured fastest and safest on this GPU: 2,980 MB VRAM at batch=16/imgsz=512 vs YOLO11n's 4,004 MB `[TD Part F F1]`; freezing costs 11.7 AP `[L15, LR §3]`. YOLO11n runs as cross-check arm 10. |
 | Package | `ultralytics 8.4.216`, pinned | `[TD Part F]` (measured version) |
-| Image size | **512 × 512** | Only VRAM-safe option at batch=16: 2,980 MB with 1,116 MB headroom vs 4,682 MB overflow at 640 `[TD Part F F1]`. Also closer to deployment reality: Part J records 640×480 as the common industrial CCTV sub-stream used for AI processing — 512 is a tighter match than 640 `[TD Part J]`. |
-| Batch | **16** | Maximum batch that fits with headroom; 1.0 s/batch measured `[TD Part F F2/F3]` |
-| Epochs | **60**, `patience=15` early stopping | Cut from 100 to fit timeline; applied uniformly so no arm is biased; nano models on 2–10k images rarely need 100 epochs `[JUDGMENT]`. Do not cut below 50. |
+| Image size | **512 × 512** | Only VRAM-safe option at batch=16: 2,980 MB (coco128) / **3,854 MB measured peak on real D-Fire data**, with 242 MB headroom vs 4,682 MB overflow at 640 `[TD Part F F1/F6]`. Also closer to deployment reality: Part J records 640×480 as the common industrial CCTV sub-stream used for AI processing — 512 is a tighter match than 640 `[TD Part J]`. |
+| Batch | **16** | Maximum batch that fits with headroom; 1.0 s/batch on coco128; **41.5 img/s measured on real D-Fire data** `[TD Part F F6]` |
+| Epochs | **100**, `patience=20` early stopping | Restored from 60: β=0 seed=0 at 60 epochs took best.pt at epoch 59/60 — cap was binding and would inflate apparent synthetic benefit. At **41.5 img/s** measured throughput the full 25-run matrix is ≈70 h (was 109 h projected), comfortably within 11-night budget. |
 | Seeds | **3 for the β sweep (arms 1–6); 1 for all control arms** | 3 seeds required for the main curve CI `[LR §7]`; controls are diagnostic, not curve arms — see seed-allocation rationale in Compute budget below. |
 | Built-in augmentation | Ultralytics defaults, **unchanged**, applied to real and synthetic alike | closes the brief's open decision `[PB]`; any per-source difference confounds β |
 | Test set | **D-Fire official test split, real only, untouched until final eval** | `[TD Part C]` contamination recommendation |
@@ -220,16 +220,16 @@ a 2,000-image real budget *is* the real-world industrial regime, not an artifici
 
 | # | Arm | Train composition | Seeds | Epochs |
 |---|---|---|---|---|
-| 1 | **β = 0** — real-only baseline | 2,000 real | **3** | 60 |
-| 2 | β = 0.25 | 2,000 real + 500 synth | **3** | 60 |
-| 3 | β = 0.5 | 2,000 real + 1,000 synth | **3** | 60 |
-| 4 | β = 1.0 | 2,000 real + 2,000 synth | **3** | 60 |
-| 5 | β = 2.0 | 2,000 real + 4,000 synth | **3** | 60 |
-| 6 | β = 4.0 | 2,000 real + 8,000 synth | **3** | 60 |
-| 7 | **Classical-augmentation control** | 2,000 real, standard aug, 120 epochs | 1 | 120 |
-| 8 | **Synthetic-only** | 0 real + 8,000 synth | 1 | 60 |
-| 9 | **Alpha-tightness ablation** — dilated (+10 %) boxes at β = 1 | 4,000 imgs | 1 | 60 |
-| 10 | **YOLO11n@512 cross-check** at β = 0 and β = 1 | 2,000 / 4,000 imgs | 1 | 60 |
+| 1 | **β = 0** — real-only baseline | 2,000 real | **3** | **100** |
+| 2 | β = 0.25 | 2,000 real + 500 synth | **3** | 100 |
+| 3 | β = 0.5 | 2,000 real + 1,000 synth | **3** | 100 |
+| 4 | β = 1.0 | 2,000 real + 2,000 synth | **3** | 100 |
+| 5 | β = 2.0 | 2,000 real + 4,000 synth | **3** | 100 |
+| 6 | β = 4.0 | 2,000 real + 8,000 synth | **3** | 100 |
+| 7 | **Classical-augmentation control** | 2,000 real, standard aug, **200** epochs | 1 | **200** |
+| 8 | **Synthetic-only** | 0 real + 8,000 synth | 1 | 100 |
+| 9 | **Alpha-tightness ablation** — dilated (+10 %) boxes at β = 1 | 4,000 imgs | 1 | 100 |
+| 10 | **YOLO11n@512 cross-check** at β = 0 and β = 1 | 2,000 / 4,000 imgs | 1 | 100 |
 | — | **Hard-negative evaluation** on every arm 1–6 checkpoint | no training | — | — |
 
 β levels follow the review's recommendation `[LR §C]`. **Seed allocation rationale:** `[JUDGMENT]`
@@ -238,47 +238,46 @@ arms 1–6 form the publishable curve and must carry bootstrap CIs (3 seeds requ
 seed establishes adequately. The user-directive to keep 3 seeds on the β sweep is non-negotiable
 `[LR §7]`; dropping below 3 there would invalidate the CI claim in §2.
 
-**Arm 7 redesign:** "matched gradient steps at 500 epochs" in the prior draft was the most expensive
-single arm (17.4 h/seed × 3 = 52 h) and controlled for a quantity reviewers rarely demand. The
-redesign matches *total images seen* vs arm 4 (β=1): 2,000 real × 120 epochs = 240k image-passes =
-4,000 synth × 60 epochs. This costs 4.2 h (1 seed), is clean to describe, and answers the same
-question: *is the β=1 gain from extra diversity or just extra gradient steps?*
+**Arm 7 redesign:** The redesign matches *total images seen* vs arm 4 (β=1). With 100-epoch standard:
+2,000 real × **200** epochs = 400k image-passes = 4,000 synth × 100 epochs. This costs 2.7 h (1 seed),
+is clean to describe, and answers the same question: *is the β=1 gain from extra diversity or just
+extra gradient steps?* (Previously 120 epochs at the 60-epoch standard; updated proportionally.)
 
 **β=4.0 retained:** saturation across all surveyed domains sits at β ≈ 1×–4× `[LR §2b]`. Cutting β=4
-removes the right edge of the curve and prevents observing the decline. At 31.2 h (the largest single
-arm) it is affordable within the 11-night budget.
+removes the right edge of the curve and prevents observing the decline. At 20.1 h (the largest single
+arm) it is affordable within the 7-night budget.
 
-### Compute budget (all numbers from measured 16.0 img/s `[TD Part F F2]`)
+### Compute budget (measured **41.5 img/s** on real D-Fire data `[TD Part F F6]`)
 
-**Arithmetic:** epoch time = N_images ÷ 16.0 img/s. 1.0 s/batch measured on coco128 `[TD Part F F3]`.
+**Arithmetic:** epoch time = N_images ÷ 41.5 img/s. Measured β=0: 2,000 images, 60 epochs in 0.908 h.
+The coco128-derived 16.0 img/s figure was 2.6× too pessimistic; see Part F F6 for the explanation.
 
 | Arm | Dataset size | Epochs | Seeds | GPU-hours |
 |---|---|---|---|---|
-| β=0 (baseline) | 2,000 | 60 | 3 | 6.2 h |
-| β=0.25 | 2,500 | 60 | 3 | 7.8 h |
-| β=0.5 | 3,000 | 60 | 3 | 9.4 h |
-| β=1.0 | 4,000 | 60 | 3 | 12.5 h |
-| β=2.0 | 6,000 | 60 | 3 | 18.8 h |
-| β=4.0 | 10,000 | 60 | 3 | 31.2 h |
-| Arm 7 classical-aug ctrl | 2,000 | 120 | 1 | 4.2 h |
-| Arm 8 synthetic-only | 8,000 | 60 | 1 | 8.3 h |
-| Arm 9 alpha-tightness | 4,000 | 60 | 1 | 4.2 h |
-| Arm 10 YOLO11n cross-check | 2,000 + 4,000 | 60 | 1 | 6.2 h |
+| β=0 (baseline) | 2,000 | 100 | 3 | **4.0 h** |
+| β=0.25 | 2,500 | 100 | 3 | **5.0 h** |
+| β=0.5 | 3,000 | 100 | 3 | **6.0 h** |
+| β=1.0 | 4,000 | 100 | 3 | **8.0 h** |
+| β=2.0 | 6,000 | 100 | 3 | **12.1 h** |
+| β=4.0 | 10,000 | 100 | 3 | **20.1 h** |
+| Arm 7 classical-aug ctrl | 2,000 | 200 | 1 | **2.7 h** |
+| Arm 8 synthetic-only | 8,000 | 100 | 1 | **5.4 h** |
+| Arm 9 alpha-tightness | 4,000 | 100 | 1 | **2.7 h** |
+| Arm 10 YOLO11n cross-check | 2,000 + 4,000 | 100 | 1 | **4.0 h** |
 | Hard-negative evaluation | — | — | — | ~0 (inference) |
-| **TOTAL (25 training runs)** | | | | **≈ 109 h** |
+| **TOTAL (25 training runs)** | | | | **≈ 70 h** |
 
-**→ 10.9 nights at 10 h/night. Fits a 5-week project with weeks 2–4 as the GPU-heavy block.**
+**→ 7 nights at 10 h/night. Fits weeks 2–4 with margin for re-runs.**
 
-Longest single run: β=4, seed 0 → 10,000 ÷ 16.0 × 60 = 37,500 s = **10.4 h** — one overnight slot.
+Longest single run: β=4, seed 0 → 10,000 ÷ 41.5 × 100 = 24,096 s = **6.7 h** — one overnight slot.
 
-**What was sacrificed, explicitly:** epochs cut 100→60 (uniform, no bias); arm 7 reduced to 1 seed
-(from 3); arm 7 epoch design changed from "matched gradient steps / 500 ep" to "matched images-seen /
-120 ep" (cheaper, same scientific purpose); arms 8, 9, 10 reduced to 1 seed each.
-**What was not cut:** 3 seeds on the β sweep; β=4.0; the hard-negative evaluation.
+**What was sacrificed:** arm 7 reduced to 1 seed (from 3); arms 8, 9, 10 reduced to 1 seed each.
+**What was not cut:** 3 seeds on the β sweep; β=4.0; the hard-negative evaluation; 100 epochs.
+**Epochs restored from 60 to 100:** β=0 seed=0 at 60 epochs took best.pt at epoch 59/60; cap
+was binding and would have inflated apparent synthetic benefit (see `results_discarded.csv`).
 
 **Rendering and storage** (estimates, `[TD Part F F5]`): ~9,000 frames at 1–5 fps = 0.5–2.5 h; at
 1280×720 PNG, ~15 GB — well within 680 GB free `[TD Part F]`. Not a constraint.
-
 ---
 
 ## 4. The pipeline, as a file list
@@ -292,7 +291,7 @@ filesystem, results are one CSV.
 
 | File | Lines | Purpose | Why it must exist |
 |---|---|---|---|
-| `unity/Assets/Scenes/IndustrialFire.unity` | — | **One** URP industrial interior: Kenney CC0 modular walls/racks/conveyors, Poly Haven CC0 indoor HDRI, AmbientCG CC0 concrete/metal textures `[TD Part G]`. Contains ~6 pre-placed `CctvMount` transforms and ~8 `IgnitionPoint` transforms. | The scene is the asset. One scene, because `[TD Part F]` warns HDRP is too heavy for a GTX 1650 and because scene count is not a variable under study. |
+| `unity/Assets/Scenes/IndustrialFire.unity` | — | **One** HDRP industrial interior: Kenney CC0 modular walls/racks/conveyors, Poly Haven CC0 indoor HDRI, AmbientCG CC0 concrete/metal textures `[TD Part G]`. Contains ~6 pre-placed `CctvMount` transforms and ~8 `IgnitionPoint` transforms. | The scene is the asset. One scene, because scene count is not a variable under study; HDRP is required (Perception 1.0 removed URP support) and its heavier rendering cost on a GTX 1650 is a recorded constraint, not a reason for a second scene. |
 | `FirePlacementRandomizer.cs` | ~70 | Each frame, pick a random `IgnitionPoint` (electrical panel, pallet stack, conveyor motor, waste bin, machine housing), move the Shuriken fire+smoke prefab there, randomize scale / emission rate / plume height. | **Highest measured impact of any technique in the review.** Structured (context-aware) placement vs uniform random: AP 52.2 vs 24.0 on KITTI Hard `[L10, LR §3]`. Review's instruction: *"place fire near plausible ignition sources (shelf, panel, machinery) — not at random screen coordinates"* `[LR §3]`. |
 | `LightingRandomizer.cs` | ~50 | Randomize HDRI rotation and exposure, ceiling-fixture intensity and colour temperature, and switch random subsets of fixtures off. | **#2 measured factor.** Fixing lighting costs 6.1 AP (73.7 → 67.6) `[L15, LR §3]`; the review ranks lighting first among randomizers after placement. |
 | `CctvCameraRandomizer.cs` | ~40 | Pick a random `CctvMount`, jitter yaw ±10°, tilt within 15–30°, height 4–5 m, FOV 54° vertical. | Implements the locked CCTV viewpoint constraint `[PB]` with the exact parameters in `[TD Part J]`. A stock free-camera randomizer would violate the fixed-mount scope. |
@@ -322,7 +321,7 @@ component covers it. `[JUDGMENT]` Writing our own would be pure duplication.
 | Custom `Dataset` / `Trainer` / model-wrapper classes | Ultralytics already has them. Wrapping them makes the code *harder* to explain in a viva. |
 | MLflow / Weights & Biases / DVC | `results.csv` plus Ultralytics' own `runs/` directory. Zero budget, zero accounts, zero setup. |
 | Docker / conda-lock / CI | One machine, one `pip install ultralytics` pinned to 8.4.215 `[TD Part K]`. |
-| A second Unity scene, or HDRP | HDRP is *"too heavy for GTX 1650 with concurrent capture"* `[TD Part F]`. Scene count is a limitation to state (§5.10), not a feature to build. |
+| A second Unity scene, or HDRP | HDRP is now required: Perception 1.0 removed URP support (CHANGELOG.md line 96; PerceptionCamera.cs:375). The choice is HDRP or no labels. Heavier rendering on a GTX 1650 is a measured constraint (record actual fps from the pilot); it is not a reason to downgrade Perception. |
 | VFX Graph fire | *"Completely invisible to Perception's segmentation pass"* `[TD Part E]`. Non-negotiable. |
 | FDS → VDB physically-correct fire | VDB loaders are paid and require custom engineering; *"Not recommended for a student semester project"* `[TD Part B]`. |
 | SynthDet as a starting template | Archived Dec 2024, last real commit 2021, hardcoded for groceries `[TD Part A]`. |
@@ -379,14 +378,17 @@ HDRP `[TD Part A]`. The tooling report names this the **single biggest risk** `[
 Risk]`. *Mitigation:* pin **Unity 2022.3 LTS**, freeze the Perception package version, commit the
 `manifest.json` lock, and do not upgrade mid-project `[TD Part A, § Recommended Stack]`.
 
-**5.6 — 4 GB VRAM: the safe boundary is narrower than it looks.** Measured peak VRAM on coco128: YOLO26n
-at batch=16/imgsz=512 → 2,980 MB (safe); YOLO11n at batch=16/imgsz=640 → 4,004 MB (92 MB headroom, too
-risky for a real diverse dataset); YOLO26n at batch=16/imgsz=640 → 4,682 MB (overflows, WDDM pages
-silently — see §5.12) `[TD Part F F1]`. The fixed parameters in §3 were chosen specifically to stay
-inside 3,000 MB. Do not change imgsz or model scale without re-profiling on coco128. Anything from
-YOLOv8s and above is OOM at any sensible batch. `[JUDGMENT]` If a future run OOM-errors despite
-correct settings, drop to batch=8/imgsz=512 (2,430 MB measured `[TD Part F F1]`) and **re-run every
-already-completed arm at batch=8**, because a batch-size change across conditions invalidates the comparison.
+**5.6 — 4 GB VRAM: the safe boundary is narrower than the coco128 estimate.** coco128-measured VRAM:
+YOLO26n at batch=16/imgsz=512 → 2,980 MB (1,116 MB headroom); but on the **real D-Fire dataset** the
+measured first-epoch peak was **3,854 MB — only 242 MB headroom** `[TD Part F F6]`.  YOLO26n at
+batch=16/imgsz=640 → 4,682 MB (overflows; WDDM pages silently — see §5.12) `[TD Part F F1]`.
+The β=0 baseline at 41.5 img/s confirms no paging occurred, so batch=16/imgsz=512 is safe on this
+machine with the D-Fire resolution distribution.  An **abort rule is enforced in code:** after the
+first training epoch of every arm, `train_sweep.py` queries nvidia-smi and raises `RuntimeError`
+if peak VRAM exceeds **3,950 MB** — stopping the arm immediately rather than letting it run for
+10 h at 3.6 img/s.  If the abort fires: drop to batch=8/imgsz=512 (2,430 MB on coco128
+`[TD Part F F1]`) and **re-run ALL already-completed arms at batch=8** — mixing batch sizes
+across conditions invalidates the comparison.
 
 **5.7 — Asset and dataset licence traps.** The CostiCatargiu FireAndSmoke repo has **no LICENSE file —
 all-rights-reserved by default** `[TD Part C/I]`; AI-For-Mankind is CC BY-NC-SA 4.0 (non-commercial)

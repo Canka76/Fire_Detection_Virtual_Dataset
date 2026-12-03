@@ -1,0 +1,6 @@
+weights,neg_dir,n_images,n_detections,det_per_image,images_with_det,conf,imgsz,timestamp,cls_smoke,cls_fire
+runs\train\b0_s0-2\weights\best.pt,data\nuisance_real\images,222,78,0.3514,58,0.25,512,2026-11-24T00:27:59,48,30
+runs/train/b0_s0-2/weights/best.pt,data/nuisance_real/images [in-scope 147],147,52,0.3537,41,0.25,512,2026-11-24T00:53:47,34,18
+runs\train\b0_s0-2\weights\best.pt,data\nuisance_real\images,147,52,0.3537,41,0.25,512,2026-11-24T01:02:40,34,18
+runs\train\b0_s0-2\weights\best.pt,data\nuisance_real\images_out_of_scope,75,26,0.3467,17,0.25,512,2026-11-24T01:03:45,14,12
+runs\train\b0_s0-2\weights\best.pt,data\nuisance_real\images,235,81,0.3447,66,0.25,512,2026-11-24T01:10:20,56,25

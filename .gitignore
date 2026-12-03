@@ -1,0 +1,47 @@
+# Everything excluded here is reconstructible by a named script or by the Unity
+# editor.  Nothing that records a measurement or a provenance decision is listed.
+
+# Training outputs — large and reproducible
+runs/
+*.log
+*.err
+vram.log
+
+# Datasets — rebuilt by scripts/fetch_dfire.py + scripts/prepare_real.py
+data/dfire/
+data/real_fixed/
+datasets/
+
+# Synthetic frames — rendered by the Unity project (Track A) and delivered as a
+# zip, not through git.  See docs/team-split.md interface 1.
+data/synth/
+
+# Nuisance images — rebuilt by scripts/fetch_nuisance.py from manifest.csv
+data/nuisance_real/images/
+data/nuisance_real/images_out_of_scope/
+data/nuisance_real/images_pending_*/
+
+# Unity generated — rebuilt by the editor on first open
+unity/Library/
+unity/Temp/
+unity/Logs/
+unity/UserSettings/
+unity/Build/
+unity/obj/
+*.csproj
+*.sln
+
+# CC0 third-party assets — rebuilt by scripts/fetch_assets.py
+assets/ambientcg/
+assets/polyhaven/
+assets/kenney/
+assets/unity-labs-flipbooks/
+
+# Model weights (pretrained, downloaded on demand by ultralytics)
+yolo11n.pt
+yolo26n.pt
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
