@@ -1304,6 +1304,7 @@ GameObject:
   - component: {fileID: 1342470942}
   - component: {fileID: 1342470941}
   - component: {fileID: 1342470940}
+  - component: {fileID: 2139068592}
   m_Layer: 0
   m_Name: MainCamera
   m_TagString: MainCamera
@@ -1332,8 +1333,8 @@ MonoBehaviour:
   constants:
     randomSeed: 539662031
     startIteration: 0
-    iterationCount: 200
-    totalIterations: 100
+    iterationCount: 4200
+    totalIterations: 4200
     instanceCount: 1
     instanceIndex: 0
   framesPerIteration: 1
@@ -1349,8 +1350,8 @@ MonoBehaviour:
         <enabledStateCanBeSwitchedByUser>k__BackingField: 1
         firePrefab: {fileID: 5830350767003087596, guid: 287f28e3dc14c4d4bacaf248119a903f, type: 3}
         smokePrefab: {fileID: 5926062114451714767, guid: e4a4cc50c94966d4c87a8cd69325d575, type: 3}
-        scaleMin: 0.5
-        scaleMax: 2
+        scaleMin: 0.3
+        scaleMax: 0.8
         emissionMin: 15
         emissionMax: 100
     - rid: 6492130255175942145
@@ -1379,10 +1380,10 @@ MonoBehaviour:
         collapsed: 0
         <enabledStateCanBeSwitchedByUser>k__BackingField: 1
         captureCamera: {fileID: 1342470942}
-        heightMin: 4
-        heightMax: 5
-        tiltMin: 15
-        tiltMax: 30
+        heightMin: 8
+        heightMax: 12
+        tiltMin: 20
+        tiltMax: 40
         yawJitter: 10
     - rid: 6492130255175942147
       type: {class: NuisanceRandomizer, ns: FireDT, asm: Assembly-CSharp}
@@ -1424,7 +1425,7 @@ MonoBehaviour:
   manualSensorAffectSimulationTiming: 0
   simulationDeltaTime: 0.0166
   framesBetweenCaptures: 0
-  showVisualizations: 1
+  showVisualizations: 0
   alphaThreshold: 0.1
   overrideLayerMask: 0
   useAccumulation: 0

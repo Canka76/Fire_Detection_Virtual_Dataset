@@ -232,6 +232,8 @@ def main():
                 momentum=0.9,           # matches β=0 baseline; keep constant across all arms
                 project=str(Path(args.project).resolve()),  # absolute path; prevents Ultralytics
                 name=run_name,                              # prepending its own runs/detect/ prefix
+                workers=0,              # pin: disables pin_memory thread entirely; avoids
+                                        # CUDA resource-already-mapped when Unity is open
                 verbose=False,
             )
             best_weights = Path(train_result.save_dir) / "weights" / "best.pt"

@@ -205,7 +205,16 @@ namespace FireDT
             AssetDatabase.CreateAsset(hdrpAsset, HdrpAssetPath);
 
             GraphicsSettings.defaultRenderPipeline = hdrpAsset;
-            QualitySettings.renderPipeline = hdrpAsset;
+            // Assign to every quality level so the standalone player uses HDRP
+            // regardless of which level it starts on (defaults to 0, not the
+            // editor's current level).
+            int savedLevel = QualitySettings.GetQualityLevel();
+            for (int q = 0; q < QualitySettings.names.Length; q++)
+            {
+                QualitySettings.SetQualityLevel(q, applyExpensiveChanges: false);
+                QualitySettings.renderPipeline = hdrpAsset;
+            }
+            QualitySettings.SetQualityLevel(savedLevel, applyExpensiveChanges: false);
             EditorUtility.SetDirty(hdrpAsset);
 
             // HDRenderPipelineGlobalSettings must be initialized by running
@@ -693,11 +702,15 @@ namespace FireDT
             cam.farClipPlane  = 100f;
             camGo.transform.position = new Vector3(0, 2, -14);
             camGo.transform.rotation = Quaternion.Euler(20, 0, 0);
+            // Diagnostic: logs HDRP activity and endCameraRendering callback count.
+            // Remove after root cause of 0-capture issue is confirmed.
+            camGo.AddComponent<CaptureDebugger>();
 
             var percCam = camGo.AddComponent<PerceptionCamera>();
             // alphaThreshold intentionally NOT set — left at PerceptionCamera default (0.1)
             // so the researcher can adjust it in Inspector for the arm-9 ablation.
-            percCam.captureRgbImages = true;
+            percCam.captureRgbImages   = true;
+            percCam.showVisualizations = false;  // must be false in batchmode standalone
 
             var bbox2d = new BoundingBox2DLabeler(labelCfg);
             percCam.AddLabeler(bbox2d);

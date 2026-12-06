@@ -106,18 +106,48 @@ def main():
                 print(f"WARNING: no image for {frame_json.name}, skipping")
                 continue
 
-            # Find the BoundingBox2DAnnotation capture width/height
+            # Find the BoundingBox2DAnnotation entries, with fallback to
+            # instance-segmentation image when values are absent (Perception 1.0 / HDRP).
             img_w = img_h = None
             bbox_entries = []
+            inst_seg_ann = None
             for cap in frame.get("captures", []):
                 if cap.get("type", "").endswith("RGBCamera"):
                     img_w = cap.get("width") or cap.get("imageWidth")
                     img_h = cap.get("height") or cap.get("imageHeight")
                 for ann in cap.get("annotations", []):
-                    if "BoundingBox2D" in ann.get("@type", "") or \
-                       "BoundingBox2D" in ann.get("annotationId", ""):
+                    atype = ann.get("@type", "") + ann.get("annotationId", "")
+                    if "BoundingBox2D" in atype:
                         for entry in ann.get("values", []):
                             bbox_entries.append(entry)
+                    if "InstanceSegmentation" in atype and "instances" in ann:
+                        inst_seg_ann = ann
+
+            # Fallback: derive boxes from instance-segmentation mask image
+            if not bbox_entries and inst_seg_ann is not None:
+                seg_filename = inst_seg_ann.get("filename", "")
+                seg_path = seq_dir / seg_filename if seg_filename else None
+                if seg_path and seg_path.exists():
+                    try:
+                        import numpy as _np
+                        from PIL import Image as _PILImg
+                        seg = _np.array(_PILImg.open(seg_path))
+                        for inst in inst_seg_ann["instances"]:
+                            r, g, b, _ = inst["color"]
+                            mask = (seg[:,:,0]==r) & (seg[:,:,1]==g) & (seg[:,:,2]==b)
+                            ys, xs = _np.where(mask)
+                            if len(xs) == 0:
+                                continue
+                            ox, oy = int(xs.min()), int(ys.min())
+                            bw = int(xs.max()) - ox + 1
+                            bh = int(ys.max()) - oy + 1
+                            bbox_entries.append({
+                                "labelName": inst["labelName"],
+                                "origin": {"x": ox, "y": oy},
+                                "dimension": {"x": bw, "y": bh},
+                            })
+                    except Exception as e:
+                        print(f"WARNING: segmentation fallback failed for {frame_json}: {e}")
 
             if img_w is None or img_h is None:
                 # Fall back to actual image dimensions if Pillow is available
@@ -129,8 +159,9 @@ def main():
                     print(f"WARNING: cannot determine image size for {img_path.name}, skipping")
                     continue
 
-            stem = img_path.stem
-            dst_img = args.out_dir / "images" / img_path.name
+            prefix = seq_dir.name.replace(".", "_") + "_"
+            stem = prefix + img_path.stem
+            dst_img = args.out_dir / "images" / (stem + img_path.suffix)
             dst_lbl = args.out_dir / "labels" / (stem + ".txt")
 
             if not (dst_img.exists() and dst_img.stat().st_size == img_path.stat().st_size):
@@ -142,10 +173,12 @@ def main():
                 if label not in class_map:
                     print(f"WARNING: unknown label '{label}' in {frame_json.name}")
                     continue
-                ox = entry.get("origin", {}).get("x", 0)
-                oy = entry.get("origin", {}).get("y", 0)
-                bw = entry.get("dimension", {}).get("x", 0)
-                bh = entry.get("dimension", {}).get("y", 0)
+                orig = entry.get("origin", [0, 0])
+                dim  = entry.get("dimension", [0, 0])
+                ox = orig[0] if isinstance(orig, list) else orig.get("x", 0)
+                oy = orig[1] if isinstance(orig, list) else orig.get("y", 0)
+                bw = dim[0]  if isinstance(dim,  list) else dim.get("x",  0)
+                bh = dim[1]  if isinstance(dim,  list) else dim.get("y",  0)
                 cx, cy, nw, nh = convert_box(ox, oy, bw, bh, img_w, img_h, args.dilate)
                 if nw < args.min_size or nh < args.min_size:
                     dropped_boxes += 1
