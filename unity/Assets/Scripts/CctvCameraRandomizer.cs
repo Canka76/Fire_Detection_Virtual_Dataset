@@ -27,12 +27,19 @@ namespace FireDT
         public Camera captureCamera;
 
         [Header("Height above mount origin (metres)")]
-        [Range(4f, 5f)] public float heightMin = 4.0f;
-        [Range(4f, 5f)] public float heightMax = 5.0f;
+        // Range widened beyond the [TD Part J] 4-5m default span: the scene's
+        // actual working randomizer instance uses heightMin=8/heightMax=12 —
+        // Unity's RangeDrawer silently clamps out-of-range serialized values
+        // back to the attribute's bounds the first time the Inspector draws
+        // them, which would have corrupted that instance. Defaults below are
+        // unchanged (still the TD Part J spec for a brand-new randomizer).
+        [Range(4f, 12f)] public float heightMin = 4.0f;
+        [Range(4f, 12f)] public float heightMax = 5.0f;
 
         [Header("Downward tilt range (degrees below horizontal)")]
-        [Range(15f, 20f)] public float tiltMin = 15f;
-        [Range(20f, 30f)] public float tiltMax = 30f;
+        // Same reasoning: actual instance uses tiltMin=20/tiltMax=40.
+        [Range(15f, 40f)] public float tiltMin = 15f;
+        [Range(20f, 40f)] public float tiltMax = 30f;
 
         [Header("Yaw jitter (degrees either side of mount facing)")]
         [Range(0f, 10f)] public float yawJitter = 10f;
