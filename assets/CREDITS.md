@@ -1,5 +1,7 @@
 # Asset Credits
-Generated: 2026-11-23. All assets verified CC0 at time of download.
+Generated: 2026-11-23. Sections 1–5 are CC0, verified at time of download.
+Section 6 is a Unity Asset Store pack under the Asset Store Standard EULA, not
+CC0 — it is not redistributed through this repository.
 
 ---
 
@@ -106,6 +108,43 @@ No asset named "Industrial/Conveyor Kit" exists on kenney.nl. The two available 
 |---|---|---|---|---|
 | Factory Kit (v3.0) | `kenney/factory-kit/` | 143 unique models × 3 formats (OBJ/GLB/FBX) = 429 files | https://kenney.nl/assets/factory-kit | Factory machinery, conveyor belts, pipes, barrels, crates, storage racks, industrial equipment |
 | City Kit Industrial | `kenney/city-kit-industrial/` | 37 unique models × 3 formats (OBJ/GLB/FBX) = 111 files | https://kenney.nl/assets/city-kit-industrial | Industrial building facades, walls, roofing, loading bays, exterior industrial structures |
+
+---
+
+## 6 · Unity Asset Store — Industrial environment pack
+
+**Source:** Unity Asset Store — "RPG/FPS Game Assets for PC/Mobile (Industrial
+Set)" by Dmitrii Kutsenko —
+https://assetstore.unity.com/publishers/26189
+**Licence:** Unity Asset Store Standard EULA (free to acquire, **not** CC0).
+Redistribution of the asset files is not permitted, so the pack is listed in
+`.gitignore` and is **not** committed.
+**Exact package version:** [TBD] — the import leaves no version manifest in the
+project; recover it from the Asset Store "My Assets" entry.
+**Import path:** `unity/Assets/RPG_FPS_game_assets_industrial/`
+**Size on disk:** 459 MB
+
+### How to restore it
+
+Acquire the package with the project's Unity account, then import it through
+**Window → Package Manager → My Assets** into `unity/Assets/`, keeping the
+default folder name. The materials ship as Built-in-pipeline materials and must
+be converted for HDRP — `unity/Assets/Editor/UpgradeIndustrialPackMaterials.cs`
+does that conversion.
+
+### Why the scene needs it
+
+`unity/Assets/Scenes/IndustrialFire/IndustrialFire.unity` references meshes and
+materials from this pack by GUID. Without the import the scene opens with
+missing references, so a fresh clone must restore the pack before capturing.
+
+| Folder | Contents |
+|---|---|
+| `Barrels`, `Boxes`, `Containers`, `Dumpsters` | Industrial props and clutter |
+| `Buildings`, `Fences`, `Roads` | Modular structures and ground |
+| `Oil_tanks`, `Other_props` | Large tanks, pipework, misc. props |
+| `Map_v1`, `Map_v2` | Prebuilt showcase maps (incl. baked lightmaps) |
+| `Particles`, `Textures` | Pack-supplied particle systems and texture sets |
 
 ---
 

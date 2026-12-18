@@ -194,6 +194,44 @@ Perception's segmentation pass and silently produces zero labels. A code
 comment in `FirePlacementRandomizer.cs` states this. If the pilot fails the
 0.95 gate, check that VFX Graph has not been introduced anywhere.
 
+**Mount/ignition-point co-visibility — already fixed, verify it stays fixed:**
+`CctvCameraRandomizer` and `FirePlacementRandomizer` used to pick a camera
+mount and a fire ignition point independently and uniformly at random. With
+only a partial visibility relation between the ~6 mounts and ~8 ignition
+points (`CaptureSceneValidator` only guarantees every mount sees >=1 point
+and every point is seen by >=1 mount, not an all-pairs relation), this
+produced empty-label frames whenever the random pair was mutually invisible
+— measured at 85.1% non-empty (201-frame pilot, 2026-12-18), well under the
+0.95 gate. Root cause and fix are written up in
+`fire-visibility-gate-failure.md`. The fix: `VisibilityGraph` (shared,
+non-editor-only) computes which mounts see which ignition points once per
+scenario; `CctvCameraRandomizer` now samples its mount only from the set
+visible to whichever ignition point `FirePlacementRandomizer` already chose
+that iteration, and `BatchCapture` now aborts the run if
+`CaptureSceneValidator` reports any error instead of only warning. If the
+pilot ever fails the 0.95 gate again, check this coupling first, not just
+the VFX Graph trap above.
+
+**Follow-up (2026-12-18): the coupling fix alone wasn't enough.** Re-running
+the pilot after the fix above only got non-empty frames to 91.5% (184/201),
+not 95%. The remaining empty frames clustered on exactly 2 of 7 mounts — the
+2 with `frustumFar: 40` (double the usual 18–20), i.e. mounts whose range had
+already been widened per the `frustumFar` tooltip's documented workaround
+for "a mount that's correctly aimed but simply far from its target."
+`VisibilityGraph`'s check originally tested only one *averaged* camera pose
+(midpoint height/tilt) per mount; for a mount with an inflated `frustumFar`,
+an ignition point near the edge of its very wide cone can pass that single
+averaged-pose test while most of `CctvCameraRandomizer`'s actual randomized
+height/tilt/yaw draws for that mount point the camera somewhere else
+entirely — confirmed by the captured frames: totally unrelated parts of the
+scene, zero labeled pixels, not a "fire slightly out of frame" near-miss.
+Fixed by testing visibility at every corner of the actual randomized pose
+envelope (`CctvMountTag.GetEffectivePoseRange` /
+`VisibilityGraph.IsVisible`), not just the midpoint. This is strictly
+stricter: if `Validate Capture Scene` now reports either of those 2 mounts
+"sees 0 ignition points," that's real — it means their height/tilt range (or
+position) needs to change, a `frustumFar` bump alone cannot fix it.
+
 ### Task 8 — Render the full pool (only after Task 7 gate passes)
 
 1. Set Scenario Total Iterations = 8,000 for fire/smoke mode.

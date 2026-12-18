@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_LabelEntries:
   - label: fire
-    id: 0
+    id: 1
     hierarchyRelation: 0
   - label: smoke
-    id: 1
+    id: 2
     hierarchyRelation: 0
   autoAssignIds: 1
   startingLabelId: 1

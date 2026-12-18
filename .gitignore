@@ -31,11 +31,34 @@ unity/obj/
 *.csproj
 *.sln
 
+# Stray Unity project created by opening the repository root instead of unity/.
+# The real project is unity/ — these root copies are older and lack the HDRP
+# settings.  Anchored with a leading slash so unity/Packages and
+# unity/ProjectSettings stay tracked.  Windows' case-insensitive paths make
+# Unity adopt the existing assets/ folder as its Assets/, hence the .meta rule.
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/Packages/
+/ProjectSettings/
+assets/*.meta
+
 # CC0 third-party assets — rebuilt by scripts/fetch_assets.py
 assets/ambientcg/
 assets/polyhaven/
 assets/kenney/
 assets/unity-labs-flipbooks/
+
+# Unity Asset Store pack — Standard EULA, not CC0, so it may not be
+# redistributed through this repository; also 459 MB on disk.  Imported by hand
+# from the Asset Store into the Unity editor.  See assets/CREDITS.md section 6.
+unity/Assets/RPG_FPS_game_assets_industrial/
+unity/Assets/RPG_FPS_game_assets_industrial.meta
+
+# Scratch HDRP sky/fog probe scenes — no script or build step references them.
+unity/Assets/Scenes/aaa*
+unity/Assets/demo*
 
 # Model weights (pretrained, downloaded on demand by ultralytics)
 yolo11n.pt

@@ -270,11 +270,11 @@ The β = 0 arm (2,000 real images, no synthetic data, seed 0, 100 epochs, YOLO26
 
 | Class | Precision | Recall | AP50 | AP50-95 |
 |---|---:|---:|---:|---:|
-| smoke | 0.6790 | 0.6344 | **0.6344** | — |
-| fire | 0.7169 | 0.5381 | **0.5677** | — |
-| **mean** | 0.5863 | 0.6710 | **0.6233** | **0.3213** |
+| smoke | 0.7169 | 0.6344 | **0.6790** | — |
+| fire | 0.6250 | 0.5381 | **0.5677** | — |
+| **mean** | 0.6710 | 0.5863 | **0.6233** | **0.3213** |
 
-(Values read directly from `results.csv`, row 1: `map50=0.6233410405781563`, `map50_95=0.3213247081605037`, `fire_ap50=0.5676929969761999`, `smoke_ap50=0.6344449375450023`.)
+(Values read directly from `results.csv`, row 1: `map50=0.6233410405781563`, `map50_95=0.3213247081605037`, `fire_ap50=0.5676929969761999`, `smoke_ap50=0.6789890841801126`. The table previously transposed smoke's AP50/Precision columns and duplicated smoke's recall into its AP50 cell, and swapped the mean row's Precision/Recall — all five corrected figures above were re-derived directly from the CSV's named columns, not retyped by eye.)
 
 This single measured point is the baseline against which every synthetic-augmentation arm will be compared once trained. It cannot yet be compared to anything, since it is currently the only row in `results.csv`.
 
