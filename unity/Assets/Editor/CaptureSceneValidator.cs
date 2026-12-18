@@ -1,7 +1,9 @@
 // CaptureSceneValidator.cs — pre-flight check for the currently open scene,
-// run by hand (Tools/Fire-DT/Validate Capture Scene) or headlessly via
+// run by hand (Tools/Fire-DT/Validate Capture Scene), headlessly via
 // -executeMethod FireDT.CaptureSceneValidator.ValidateFromCommandLine before
-// committing to an 8,000-frame BuildAndRunFireCaptureFull render.
+// committing to an 8,000-frame BuildAndRunFireCaptureFull render, and
+// automatically by BatchCapture before every capture run (fire or nuisance),
+// which now aborts if this reports any error.
 //
 // Catches exactly the renders that burn GPU time for nothing:
 //   - a CctvMountTag whose frustum sees zero IgnitionPointTags
@@ -10,10 +12,17 @@
 //     viewpoints (README §7.1 target: ~6 mounts / ~8 ignition points, enforced
 //     here as a hard floor of 6 / 5)
 //
-// Advisory only: does not block Play or the build pipeline by itself. Its
-// console/log output is what the user checks before running a full capture.
+// The frustum/occlusion test itself lives in VisibilityGraph (Assets/Scripts,
+// no UnityEditor dependency) so this validator and CctvCameraRandomizer's
+// runtime mount selection can never silently disagree about what "visible"
+// means. That disagreement is exactly what caused the bug described in
+// fire-visibility-gate-failure.md: a scene could pass this validator (every
+// mount sees >=1 point, every point seen by >=1 mount) while a
+// uniformly-random (mount, point) pair sampled at runtime still had a
+// meaningful chance of being mutually invisible, because this check never
+// constrained per-iteration sampling — it only warned at authoring time. It
+// now does constrain sampling, via VisibilityGraph.
 using System.Collections.Generic;
-using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -23,7 +32,6 @@ namespace FireDT
     {
         const int MinMounts = 6;
         const int MinIgnitionPoints = 5;
-        const float IgnitionBoundsExtent = 0.4f; // matches IgnitionPointTag.GizmoRadius
 
         [MenuItem("Tools/Fire-DT/Validate Capture Scene")]
         public static void Validate()
@@ -82,32 +90,17 @@ namespace FireDT
             if (mounts.Length == 0 || ignitions.Length == 0)
                 return errors;
 
+            var mountToIgnitions = VisibilityGraph.BuildMountToIgnitions(mounts, ignitions);
             var seenByAnyMount = new HashSet<IgnitionPointTag>();
 
             foreach (var mount in mounts)
             {
-                var planes = BuildFrustumPlanes(mount);
-                int seenCount = 0;
-
-                foreach (var ignition in ignitions)
-                {
-                    var bounds = new Bounds(ignition.transform.position,
-                        Vector3.one * (IgnitionBoundsExtent * 2f));
-                    if (!GeometryUtility.TestPlanesAABB(planes, bounds))
-                        continue;
-
-                    CctvMountTag.GetEffectivePose(out float occlusionHeight, out _);
-                    Vector3 camPos = mount.transform.position + Vector3.up * occlusionHeight;
-                    bool occluded = Physics.Linecast(camPos, ignition.transform.position);
-                    if (occluded)
-                        continue;
-
-                    seenCount++;
+                var visible = mountToIgnitions[mount];
+                foreach (var ignition in visible)
                     seenByAnyMount.Add(ignition);
-                }
 
-                logLines.Add($"[CaptureSceneValidator] {mount.name}: sees {seenCount} ignition point(s)");
-                if (seenCount == 0)
+                logLines.Add($"[CaptureSceneValidator] {mount.name}: sees {visible.Count} ignition point(s)");
+                if (visible.Count == 0)
                 {
                     logLines.Add($"[CaptureSceneValidator] ERROR: {mount.name} sees 0 ignition points.");
                     errors++;
@@ -124,27 +117,6 @@ namespace FireDT
             }
 
             return errors;
-        }
-
-        static Plane[] BuildFrustumPlanes(CctvMountTag mount)
-        {
-            CctvMountTag.GetEffectivePose(out float height, out float tilt);
-            Vector3 camPos = mount.transform.position + Vector3.up * height;
-            Quaternion camRot = Quaternion.Euler(tilt, mount.transform.eulerAngles.y, 0f);
-
-            // Build the frustum with a scratch Matrix4x4 the same way
-            // Camera.CalculateFrustumPlanes would, without requiring a live
-            // Camera component on the mount (mounts are plain transforms).
-            // Unity's view space is left-handed (camera looks down -Z) while
-            // Transform-derived matrices are right-handed (forward = +Z);
-            // Camera.worldToCameraMatrix reconciles this with a Z-flip
-            // (Scale(1,1,-1) * worldToLocalMatrix) — without it this frustum
-            // points behind the mount instead of in front of it.
-            Matrix4x4 zFlip = Matrix4x4.Scale(new Vector3(1f, 1f, -1f));
-            Matrix4x4 view = zFlip * Matrix4x4.TRS(camPos, camRot, Vector3.one).inverse;
-            Matrix4x4 proj = Matrix4x4.Perspective(
-                CctvMountTag.VerticalFov, 1280f / 720f, 0.3f, mount.frustumFar);
-            return GeometryUtility.CalculateFrustumPlanes(proj * view);
         }
     }
 }

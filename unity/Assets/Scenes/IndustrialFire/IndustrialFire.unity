@@ -2736,8 +2736,8 @@ MonoBehaviour:
         <enabledStateCanBeSwitchedByUser>k__BackingField: 1
         firePrefab: {fileID: 5830350767003087596, guid: 287f28e3dc14c4d4bacaf248119a903f, type: 3}
         smokePrefab: {fileID: 5926062114451714767, guid: e4a4cc50c94966d4c87a8cd69325d575, type: 3}
-        scaleMin: 0.3
-        scaleMax: 0.8
+        scaleMin: 2
+        scaleMax: 4
         emissionMin: 15
         emissionMax: 100
     - rid: 6492130255175942145

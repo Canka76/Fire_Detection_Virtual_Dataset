@@ -36,6 +36,14 @@ namespace FireDT
         GameObject _fire;
         GameObject _smoke;
 
+        /// The ignition point chosen this iteration. CctvCameraRandomizer
+        /// reads this (it runs after FirePlacementRandomizer in the
+        /// Scenario's randomizer list — see BuildScene.cs) to pick a camera
+        /// mount that can actually see this point, instead of sampling mount
+        /// and ignition point independently. See
+        /// fire-visibility-gate-failure.md for why that mattered.
+        public IgnitionPointTag CurrentIgnitionPoint { get; private set; }
+
         // Instantiate prefabs once at scenario start and keep them alive.
         // Repositioning per-frame is cheaper than Instantiate/Destroy.
         protected override void OnScenarioStart()
@@ -52,9 +60,11 @@ namespace FireDT
             if (list.Count == 0)
             {
                 Debug.LogError("FirePlacementRandomizer: no IgnitionPointTag found in scene.");
+                CurrentIgnitionPoint = null;
                 return;
             }
             var chosen = list[UnityEngine.Random.Range(0, list.Count)];
+            CurrentIgnitionPoint = chosen;
 
             // Teleport fire and smoke to the chosen point.
             _fire.transform.position  = chosen.transform.position;
@@ -65,7 +75,10 @@ namespace FireDT
             _fire.transform.rotation  = Quaternion.Euler(0f, yaw, 0f);
             _smoke.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
 
-            // Randomize scale (plume height proxy).
+            // Randomize scale (plume height proxy). CctvCameraRandomizer
+            // multiplies this by a distance-compensation factor once it
+            // knows this iteration's camera-to-fire distance — see
+            // ApplyDistanceCompensation below.
             float scale = UnityEngine.Random.Range(scaleMin, scaleMax);
             _fire.transform.localScale  = Vector3.one * scale;
             _smoke.transform.localScale = Vector3.one * scale;
@@ -84,6 +97,23 @@ namespace FireDT
             _fire.GetComponent<ParticleSystem>()?.Play();
             _smoke.GetComponent<ParticleSystem>()?.Play();
         }
+
+        /// Called by CctvCameraRandomizer, after it positions the camera this
+        /// iteration, once the camera-to-fire distance is known. Multiplies
+        /// the scale already applied above so the fire/smoke's apparent
+        /// screen-space footprint stays roughly constant across the full
+        /// height/tilt/mount-distance range instead of shrinking with
+        /// distance — fixes the "62% of boxes cover <1% of frame area"
+        /// symptom in fire-visibility-gate-failure.md.
+        /// factor = actualDistance / referenceDistance: >1 scales up (far
+        /// mount), <1 scales down (close mount).
+        public void ApplyDistanceCompensation(float factor)
+        {
+            if (_fire == null || _smoke == null) return;
+            _fire.transform.localScale  *= factor;
+            _smoke.transform.localScale *= factor;
+        }
+
 
         protected override void OnScenarioComplete()
         {

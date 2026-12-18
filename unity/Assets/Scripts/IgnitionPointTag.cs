@@ -14,7 +14,11 @@ namespace FireDT
         /// fixed: it marks the *spot* the plume is teleported to, not the size
         /// of the plume (FirePlacementRandomizer scales that 0.5–2.0× per
         /// iteration, so no single sphere could represent it honestly).
-        public const float GizmoRadius = 0.4f;
+        /// Mirrors VisibilityGraph.IgnitionBoundsExtent, the single source of
+        /// truth for the actual frustum/occlusion test bounds, so the gizmo
+        /// never silently drifts out of sync with what the validator and
+        /// runtime randomizers actually test against.
+        public const float GizmoRadius = VisibilityGraph.IgnitionBoundsExtent;
 
         void OnDrawGizmos()
         {

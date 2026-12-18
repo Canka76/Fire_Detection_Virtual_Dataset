@@ -22,12 +22,11 @@ namespace FireDT
             "editor and player's serialized layout for this component diverge.")]
         public float frustumFar = 20f;
 
-#if UNITY_EDITOR
         // Fallback only — used when no CctvCameraRandomizer exists yet in the
         // scene (e.g. placing mounts before the Scenario is wired up). Once a
-        // live instance exists, GetEffectivePose() reads its actual
-        // heightMin/Max/tiltMin/Max instead, so these never need to be kept
-        // in sync with whatever height/tilt the instance is actually using.
+        // live instance exists, GetEffectivePose()/GetEffectivePoseRange()
+        // read its actual height/tilt/yawJitter instead, so these never need
+        // to be kept in sync with whatever the instance is actually using.
         public const float HeightMin = 4.0f;
         public const float HeightMax = 5.0f;
         public const float TiltMin = 15f;
@@ -36,12 +35,21 @@ namespace FireDT
         // serialized/overridable field there), so no live-instance lookup
         // is needed for it.
         public const float VerticalFov = 54f;
-        const float AspectRatio = 1280f / 720f;
-        const float FrustumNear = 0.3f;
+        public const float AspectRatio = 1280f / 720f;
+        public const float FrustumNear = 0.3f;
 
-        /// Effective height/tilt: reads the live CctvCameraRandomizer in the
-        /// scene's FixedLengthScenario if one exists, else falls back to the
-        /// class constants above.
+        // These four are consts, not serialized fields, so — unlike
+        // frustumFar above — keeping them outside the UNITY_EDITOR guard
+        // below does not create any editor/player serialized-layout
+        // divergence. They (and GetEffectivePose/GetEffectivePoseRange) must
+        // be reachable at runtime: VisibilityGraph calls them from
+        // CctvCameraRandomizer in a built standalone player
+        // (BuildAndCapture), not just from the Editor gizmo/validator.
+
+        /// Effective height/tilt midpoint: reads the live CctvCameraRandomizer
+        /// in the scene's FixedLengthScenario if one exists, else falls back
+        /// to the class constants above. Used by the Scene-view gizmo only —
+        /// VisibilityGraph uses GetEffectivePoseRange instead (see below).
         public static void GetEffectivePose(out float height, out float tilt)
         {
             var scenario = Object.FindFirstObjectByType<FixedLengthScenario>();
@@ -58,6 +66,43 @@ namespace FireDT
             }
         }
 
+        /// Full height/tilt/yaw-jitter range the live CctvCameraRandomizer
+        /// actually samples from each iteration (falls back to the class
+        /// constants + a 10 deg default jitter if no live instance exists
+        /// yet). VisibilityGraph uses this — not the single midpoint pose
+        /// from GetEffectivePose — to test whether a mount reliably sees an
+        /// ignition point across its *entire* randomized pose envelope, not
+        /// just at one representative pose. Testing only the midpoint let a
+        /// mount with an inflated frustumFar (needed to see a genuinely
+        /// distant point at all) pass the "sees >=1 point" check while most
+        /// of its actual randomized draws pointed the camera somewhere else
+        /// entirely — see fire-visibility-gate-failure.md, "still 8.5% empty
+        /// after the first fix" follow-up.
+        public static void GetEffectivePoseRange(
+            out float heightMin, out float heightMax,
+            out float tiltMin, out float tiltMax, out float yawJitter)
+        {
+            var scenario = Object.FindFirstObjectByType<FixedLengthScenario>();
+            var cctv = scenario?.randomizers.OfType<CctvCameraRandomizer>().FirstOrDefault();
+            if (cctv != null)
+            {
+                heightMin = cctv.heightMin;
+                heightMax = cctv.heightMax;
+                tiltMin = cctv.tiltMin;
+                tiltMax = cctv.tiltMax;
+                yawJitter = cctv.yawJitter;
+            }
+            else
+            {
+                heightMin = HeightMin;
+                heightMax = HeightMax;
+                tiltMin = TiltMin;
+                tiltMax = TiltMax;
+                yawJitter = 10f;
+            }
+        }
+
+#if UNITY_EDITOR
         void OnDrawGizmos()
         {
             GetEffectivePose(out float height, out float tilt);

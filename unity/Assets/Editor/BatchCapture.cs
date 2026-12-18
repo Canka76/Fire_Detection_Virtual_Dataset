@@ -113,6 +113,17 @@ namespace FireDT
                 return;
             }
 
+            int validationErrors = CaptureSceneValidator.RunValidation(out var validationLog);
+            foreach (var line in validationLog) Debug.Log(line);
+            if (validationErrors > 0)
+            {
+                Debug.LogError($"[BatchCapture] Aborting: CaptureSceneValidator found " +
+                    $"{validationErrors} error(s) — fix the scene before capturing " +
+                    "(see fire-visibility-gate-failure.md).");
+                EditorApplication.Exit(1);
+                return;
+            }
+
             scenario.constants.iterationCount = iterationCount;
 
             foreach (var r in scenario.randomizers)
@@ -162,6 +173,16 @@ namespace FireDT
             if (scenario == null)
             {
                 Debug.LogError("[BuildAndCapture] No FixedLengthScenario in scene.");
+                EditorApplication.Exit(1); return;
+            }
+
+            int validationErrors = CaptureSceneValidator.RunValidation(out var validationLog);
+            foreach (var line in validationLog) Debug.Log(line);
+            if (validationErrors > 0)
+            {
+                Debug.LogError($"[BuildAndCapture] Aborting: CaptureSceneValidator found " +
+                    $"{validationErrors} error(s) — fix the scene before capturing " +
+                    "(see fire-visibility-gate-failure.md).");
                 EditorApplication.Exit(1); return;
             }
 

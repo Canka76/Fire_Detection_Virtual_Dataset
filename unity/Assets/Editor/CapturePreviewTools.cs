@@ -20,7 +20,11 @@
 //    (read straight off the FixedLengthScenario in the open scene, so it's
 //    always the real prefabs, not a guess) at the selected IgnitionPointTag,
 //    plays them, and selects the fire object so Unity's built-in particle
-//    preview scrubber shows in the Scene view.
+//    preview scrubber shows in the Scene view. Scaled randomly within
+//    PreviewScaleMin/PreviewScaleMax below (default 2-4x) — a separate,
+//    larger range than production's FirePlacementRandomizer.scaleMin/Max
+//    (0.4-1x), since that real range is too small to see at a glance in the
+//    Scene view. Tweak the two public statics if 2-4x stops being right.
 // 4. "Clear Fire+Smoke Preview": destroys every temp preview object this
 //    tool created. Nothing it does is saved to the scene file.
 using System.Linq;
@@ -33,6 +37,17 @@ namespace FireDT
     public static class CapturePreviewTools
     {
         const string PreviewNamePrefix = "__CapturePreview_";
+
+        // Preview-only scale range (uniform on all 3 axes) for "Spawn
+        // Fire+Smoke At Selected Ignition Point" below. Deliberately NOT the
+        // same as FirePlacementRandomizer.scaleMin/scaleMax (0.4-1), which is
+        // the real production range used for actual captures/training data —
+        // that range makes small, hard-to-see fires in a quick Scene-view
+        // preview. These two public statics are free to tweak from the
+        // console/another editor script whenever the preview needs to look
+        // different; they never affect real captures.
+        public static float PreviewScaleMin = 2f;
+        public static float PreviewScaleMax = 4f;
 
         [MenuItem("Tools/Fire-DT/Preview/View Through Selected CCTV Mount (Scene view, approximate)")]
         public static void ViewThroughSelectedMount()
@@ -139,8 +154,7 @@ namespace FireDT
             fire.name = PreviewNamePrefix + "Fire";
             fire.transform.position = ignition.transform.position;
             fire.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
-            fire.transform.localScale = Vector3.one *
-                Random.Range(fireRandomizer.scaleMin, fireRandomizer.scaleMax);
+            fire.transform.localScale = Vector3.one * Random.Range(PreviewScaleMin, PreviewScaleMax);
 
             var smoke = (GameObject)PrefabUtility.InstantiatePrefab(fireRandomizer.smokePrefab);
             smoke.name = PreviewNamePrefix + "Smoke";
